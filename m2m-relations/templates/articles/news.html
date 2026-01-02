@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новостной сайт</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+
+        h1 {
+            color: #343a40;
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #007bff;
+        }
+
+        .article {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .article h2 {
+            color: #495057;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .article-text {
+            color: #6c757d;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .tags {
+            margin: 15px 0;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #e9ecef;
+            color: #495057;
+            padding: 5px 15px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .main-tag {
+            background: #007bff;
+            color: white;
+            font-weight: bold;
+        }
+
+        .article-meta {
+            color: #868e96;
+            font-size: 0.9em;
+            border-top: 1px solid #e9ecef;
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        .article-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        .no-articles {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <h1>📰 Новостной сайт</h1>
+
+    {% if articles %}
+        {% for article in articles %}
+        <div class="article">
+            <h2>{{ article.title }}</h2>
+
+            {% if article.image %}
+            <img src="{{ article.image.url }}" alt="{{ article.title }}" class="article-image">
+            {% endif %}
+
+            <p class="article-text">{{ article.text|truncatewords:80 }}</p>
+
+            <div class="tags">
+                <strong>Разделы:</strong><br>
+
+                {% comment %} Сначала показываем основной раздел {% endcomment %}
+                {% for article_section in article.articlesection_set.all %}
+                    {% if article_section.is_main %}
+                    <span class="tag main-tag">⭐ {{ article_section.section.name }}</span>
+                    {% endif %}
+                {% endfor %}
+
+                {% comment %} Затем остальные разделы по алфавиту {% endcomment %}
+                {% for article_section in article.articlesection_set.all|dictsort:"section.name" %}
+                    {% if not article_section.is_main %}
+                    <span class="tag">{{ article_section.section.name }}</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <div class="article-meta">
+                📅 Опубликовано: {{ article.published_at|date:"d.m.Y H:i" }}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="no-articles">
+            <p>На данный момент нет статей для отображения.</p>
+            <p>Попробуйте:</p>
+            <ol>
+                <li>Загрузить тестовые данные: <code>python manage.py loaddata articles.json</code></li>
+                <li>Добавить статьи через <a href="/admin/">админку</a></li>
+            </ol>
+        </div>
+    {% endif %}
+</body>
+</html>
